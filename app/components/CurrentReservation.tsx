@@ -28,12 +28,15 @@ const isSameDay = (a: string, b: string): boolean =>
 
 interface CurrentReservationProps {
   reservation: Reservation;
+  cancelling?: boolean;
 }
 
 const CurrentReservation = memo(function CurrentReservation({
   reservation,
+  cancelling = false,
 }: CurrentReservationProps) {
   const { isPending, cancel } = useCancelReservation();
+  const isCancelling = isPending || cancelling;
 
   const handleCancel = () => cancel(reservation.id);
 
@@ -99,10 +102,10 @@ const CurrentReservation = memo(function CurrentReservation({
       <button
         type="button"
         onClick={handleCancel}
-        disabled={isPending}
+        disabled={isCancelling}
         className="h-11 w-full rounded-xl border border-line text-[15px] font-medium text-danger transition-opacity disabled:opacity-50"
       >
-        {isPending ? "Cancelling..." : "Cancel"}
+        {isCancelling ? "Cancelling..." : "Cancel"}
       </button>
     </div>
   );
