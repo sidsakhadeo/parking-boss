@@ -34,23 +34,26 @@ A modern parking reservation management system built with Next.js 15, React Quer
 ### Local Development
 
 1. **Clone the repository**
-   ```bash
+
+```bash
    git clone <repository-url>
    cd parking-boss
-   ```
+```
 
 2. **Install dependencies**
-   ```bash
+
+```bash
    npm install
-   ```
+```
 
 3. **Set up the database**
    See the [Database Setup](#database-setup) section below for detailed configuration.
 
 4. **Start the development server**
-   ```bash
+
+```bash
    npm run dev
-   ```
+```
 
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
@@ -160,7 +163,7 @@ docker run -p 3000:3000 \
 The Docker setup includes:
 - **Multi-stage build** for optimal image size
 - **Non-root user** for security
-- **Health checks** for container monitoring  
+- **Health checks** for container monitoring
 - **Volume mounting** for persistent database files
 
 ### Volume Mounting
@@ -179,14 +182,17 @@ Make sure your `db/config.json` and `db/vehicles.json` files are properly config
 ## API Endpoints
 
 ### Vehicles
+
 - `GET /api/vehicles` - Get all vehicles (loaded from `db/vehicles.json`)
 
 ### Reservations
+
 - `POST /api/reservation` - Create a new reservation
 - `DELETE /api/reservation` - Cancel a reservation
 - `GET /api/reservations` - Get current reservations
 
 ### Usage
+
 - `GET /api/usage` - Get usage statistics (weekly/monthly)
 
 ## Project Structure
