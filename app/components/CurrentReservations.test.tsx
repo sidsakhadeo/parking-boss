@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import CurrentReservations from "@/app/components/CurrentReservations";
 import type { Reservation } from "@/app/utils/apiClient";
 import { mockFetch } from "@/test/utils/mockFetch";
-import { render, screen, waitFor } from "@/test/utils/renderWithProviders";
+import { act, render, screen, waitFor } from "@/test/utils/renderWithProviders";
 
 const grace = { min: { local: "2026-07-11T09:00:00" } };
 const valid = { min: { local: "2026-07-11T09:00:00" } };
@@ -158,6 +158,50 @@ describe("CurrentReservations", () => {
         });
       });
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("shows each reservation card's cancel button as cancelling while cancel all is pending", async () => {
+      const resolveCancels: Array<() => void> = [];
+      mockFetch(async (input, init) => {
+        const url = input.toString();
+        if (url.endsWith("/api/reservations")) {
+          return new Response(JSON.stringify({ reservations, count: 2 }));
+        }
+        if (init?.method === "DELETE") {
+          await new Promise<void>((resolve) => {
+            resolveCancels.push(resolve);
+          });
+          return new Response(JSON.stringify({ message: "ok" }));
+        }
+        return new Response(JSON.stringify({ message: "ok" }));
+      });
+      const user = userEvent.setup();
+
+      render(<CurrentReservations />);
+      await waitFor(() => {
+        expect(screen.getByText("Jane's Tesla")).toBeInTheDocument();
+      });
+
+      await user.click(screen.getByRole("button", { name: "Cancel all" }));
+      await user.click(
+        screen.getByRole("button", { name: "Cancel 2 reservations" }),
+      );
+
+      await waitFor(() => {
+        const cancellingButtons = screen.getAllByRole("button", {
+          name: "Cancelling...",
+        });
+        expect(cancellingButtons).toHaveLength(3);
+        for (const button of cancellingButtons) {
+          expect(button).toBeDisabled();
+        }
+      });
+
+      await act(async () => {
+        for (const resolve of resolveCancels) {
+          resolve();
+        }
+      });
     });
   });
 });

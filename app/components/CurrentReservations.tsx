@@ -79,6 +79,7 @@ export default function CurrentReservations() {
             <CurrentReservation
               key={reservation.id}
               reservation={reservation}
+              cancelling={isPending}
             />
           ))}
         </div>
