@@ -29,6 +29,26 @@ describe("makeFetch", () => {
       makeFetch(new URL("https://example.com/token"), "GET", schema),
     ).rejects.toThrow();
   });
+
+  it("throws with status and body without leaking query params when response is not ok", async () => {
+    spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ error: "limit exceeded" }), {
+        status: 400,
+      }),
+    );
+
+    const schema = z.object();
+
+    await expect(
+      makeFetch(
+        new URL("https://example.com/permits?token=secret-123"),
+        "POST",
+        schema,
+      ),
+    ).rejects.toThrow(
+      'POST https://example.com/permits failed with status 400: {"error":"limit exceeded"}',
+    );
+  });
 });
 
 describe("makePut", () => {

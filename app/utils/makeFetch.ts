@@ -7,6 +7,12 @@ export const makeFetch = async <T>(
   body?: string,
 ) => {
   const raw = await fetch(url, { method, body });
+  if (!raw.ok) {
+    const details = await raw.text().catch(() => "");
+    throw new Error(
+      `${method} ${url.origin}${url.pathname} failed with status ${raw.status}${details ? `: ${details}` : ""}`,
+    );
+  }
   const res = (await raw.json()) as T;
   const parsed = schema.parse(res);
   return parsed;
