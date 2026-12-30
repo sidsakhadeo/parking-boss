@@ -4,7 +4,7 @@ export const makeFetch = async <T>(
   url: URL,
   method: "POST" | "GET",
   schema: z.Schema<T>,
-  body?: string,
+  body?: BodyInit,
 ) => {
   const raw = await fetch(url, { method, body });
   if (!raw.ok) {
