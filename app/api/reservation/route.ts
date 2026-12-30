@@ -40,7 +40,8 @@ export async function POST(request: NextRequest) {
       { message: "Reservation created successfully" },
       { status: 201 },
     );
-  } catch (_error) {
+  } catch (error) {
+    console.error("Failed to create reservation:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -68,7 +69,8 @@ export async function DELETE(request: NextRequest) {
       { message: "Reservation cancelled successfully" },
       { status: 200 },
     );
-  } catch (_error) {
+  } catch (error) {
+    console.error("Failed to cancel reservation:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

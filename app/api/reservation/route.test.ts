@@ -96,6 +96,20 @@ describe("POST /api/reservation", () => {
 
     expect(response.status).toBe(500);
   });
+
+  it("returns a 500 instead of reporting success when the upstream create fails", async () => {
+    spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ error: "denied" }), { status: 400 }),
+    );
+
+    const response = await POST(
+      jsonRequest({ vehicle: "ABC123", notes: "Tesla Model 3", name: "Jane" }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(500);
+    expect(body).not.toEqual({ message: "Reservation created successfully" });
+  });
 });
 
 describe("DELETE /api/reservation", () => {
